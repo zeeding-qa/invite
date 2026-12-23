@@ -1,7 +1,8 @@
-<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Your details</title><link rel="icon" href="../assets/icon.png"><link rel="apple-touch-icon" href="../assets/icon.png"><meta name="apple-mobile-web-app-title" content="Your details">
-<link rel="stylesheet" href="../assets/style.css"></head><body><main>
-<div class="top"><h1 id="h"></h1><button id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg><span></span></button></div>
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#A0035B">
+<title>Your details</title><link rel="icon" href="../assets/icon.png?v=2"><link rel="apple-touch-icon" href="../assets/icon.png?v=2"><meta name="apple-mobile-web-app-title" content="Your details">
+<link rel="stylesheet" href="../assets/style.css?v=2"></head><body><main>
+<header class="brand"><img src="../assets/logo.png?v=2" width="540" height="350" alt="Best Plaza West Bay Hotel"><button id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg><span></span></button></header>
+<h1 id="h"></h1>
 <p id="load" class="load" data-t="load"></p>
 <button id="retry" class="plain" type="button" data-t="retry" hidden></button>
 <div id="bad" class="box err" data-t="link" hidden></div>
@@ -33,13 +34,13 @@
   <button id="go" type="submit"></button>
 </form>
 <section id="done" hidden><div class="box good" data-t="saved"></div></section>
-</main><script src="../assets/common.js"></script><script>
+</main><script src="../assets/common.js?v=2"></script><script>
 var LINK = HASH.split('.');
 var D = { i: LINK[0], t: LINK[1] || '' };
 var T = {
   en: {
     load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.',
-    title: 'Your details', thanks: 'Thank you', sub: 'Your details, about one minute.', name: 'Name', acc: 'Account', fol: 'Followers', qat: 'Qatar audience %',
+    title: 'Your details', thanks: 'Thank you', sub: 'It takes about one minute.', name: 'Name', acc: 'Account', fol: 'Followers', qat: 'Qatar audience %',
     hint: 'Fill in the platforms you use. The Qatar share is in your account insights, under audience locations.', phoneL: 'WhatsApp',
     use: 'We use your details only to arrange your visit and measure its results.', go: 'Send', going: 'Sending…',
     saved: 'Your details are saved. We will contact you on WhatsApp.',
@@ -52,7 +53,7 @@ var T = {
   },
   ar: {
     load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
-    title: 'بياناتك', thanks: 'شكرًا لك', sub: 'بياناتك، في نحو دقيقة.', name: 'الاسم', acc: 'الحساب', fol: 'المتابعون', qat: 'نسبة جمهور قطر %',
+    title: 'بياناتك', thanks: 'شكرًا لك', sub: 'لن يستغرق ذلك أكثر من دقيقة.', name: 'الاسم', acc: 'الحساب', fol: 'المتابعون', qat: 'نسبة جمهور قطر %',
     hint: 'املأ المنصات التي تستخدمها. تجد نسبة قطر في إحصاءات حسابك ضمن مواقع الجمهور.', phoneL: 'واتساب',
     use: 'نستخدم بياناتك لترتيب زيارتك وقياس نتائجها فقط.', go: 'إرسال', going: 'جارٍ الإرسال…',
     saved: 'حُفظت بياناتك. سنتواصل معك على واتساب.',
@@ -68,7 +69,7 @@ var loadFailed = false, busy = false, saved = false, error = '';
 function onLang(){
   document.title = t('title');
   if (loadFailed) $('load').textContent = t('noLoad');
-  $('h').textContent = saved ? t('thanks') : (D.brand || t('title'));
+  $('h').textContent = saved ? t('thanks') : t('title');
   $('go').textContent = busy ? t('going') : t('go'); $('go').disabled = busy;
   $('err').hidden = !error; $('err').textContent = error ? (t('e_' + error) || t('e_fail')) : '';
 }
