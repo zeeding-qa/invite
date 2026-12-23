@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Your details</title><link rel="icon" href="../assets/icon.png"><link rel="apple-touch-icon" href="../assets/icon.png"><meta name="apple-mobile-web-app-title" content="Your details">
+<link rel="stylesheet" href="../assets/style.css"></head><body><main>
+<div class="top"><h1 id="h"></h1><button id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg><span></span></button></div>
+<p id="load" class="load" data-t="load"></p>
+<button id="retry" class="plain" type="button" data-t="retry" hidden></button>
+<div id="bad" class="box err" data-t="link" hidden></div>
+<form id="f" novalidate hidden>
+  <p class="sub" data-t="sub"></p>
+  <label for="name" data-t="name"></label>
+  <input id="name" dir="auto" autocomplete="name" maxlength="80">
+  <fieldset><legend>Instagram</legend>
+    <label for="ig" data-t="acc"></label>
+    <input id="ig" dir="ltr" placeholder="@name" autocapitalize="none" spellcheck="false" autocomplete="off">
+    <div class="two">
+      <div><label for="igF" data-t="fol"></label><input id="igF" dir="ltr" placeholder="128K" autocomplete="off"></div>
+      <div><label for="igQ" data-t="qat"></label><input id="igQ" dir="ltr" inputmode="decimal" placeholder="45" autocomplete="off"></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>TikTok</legend>
+    <label for="tt" data-t="acc"></label>
+    <input id="tt" dir="ltr" placeholder="@name" autocapitalize="none" spellcheck="false" autocomplete="off">
+    <div class="two">
+      <div><label for="ttF" data-t="fol"></label><input id="ttF" dir="ltr" placeholder="20K" autocomplete="off"></div>
+      <div><label for="ttQ" data-t="qat"></label><input id="ttQ" dir="ltr" inputmode="decimal" placeholder="45" autocomplete="off"></div>
+    </div>
+  </fieldset>
+  <p class="hint" data-t="hint"></p>
+  <label for="phone" data-t="phoneL"></label>
+  <input id="phone" type="tel" dir="ltr" autocomplete="tel" placeholder="+974">
+  <p class="hint" data-t="use"></p>
+  <div id="err" class="box err" role="alert" hidden></div>
+  <button id="go" type="submit"></button>
+</form>
+<section id="done" hidden><div class="box good" data-t="saved"></div></section>
+</main><script src="../assets/common.js"></script><script>
+var LINK = HASH.split('.');
+var D = { i: LINK[0], t: LINK[1] || '' };
+var T = {
+  en: {
+    load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.',
+    title: 'Your details', thanks: 'Thank you', sub: 'Your details, about one minute.', name: 'Name', acc: 'Account', fol: 'Followers', qat: 'Qatar audience %',
+    hint: 'Fill in the platforms you use. The Qatar share is in your account insights, under audience locations.', phoneL: 'WhatsApp',
+    use: 'We use your details only to arrange your visit and measure its results.', go: 'Send', going: 'Sending…',
+    saved: 'Your details are saved. We will contact you on WhatsApp.',
+    e_name: 'Please write your name.', e_platform: 'Please add your Instagram or TikTok account.',
+    e_ig: 'Please check your Instagram account name.', e_tt: 'Please check your TikTok account name.',
+    e_igF: 'Please add your Instagram followers, for example 128K.', e_ttF: 'Please add your TikTok followers, for example 20K.',
+    e_igQ: 'The Qatar share should be between 0 and 100.', e_ttQ: 'The Qatar share should be between 0 and 100.',
+    e_phone: 'Please check your WhatsApp number, with the country code.', link: 'This link is not valid. Please ask us for a new one.',
+    e_link: 'This link is not valid. Please ask us for a new one.', e_fail: 'Could not send. Please try again.'
+  },
+  ar: {
+    load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
+    title: 'بياناتك', thanks: 'شكرًا لك', sub: 'بياناتك، في نحو دقيقة.', name: 'الاسم', acc: 'الحساب', fol: 'المتابعون', qat: 'نسبة جمهور قطر %',
+    hint: 'املأ المنصات التي تستخدمها. تجد نسبة قطر في إحصاءات حسابك ضمن مواقع الجمهور.', phoneL: 'واتساب',
+    use: 'نستخدم بياناتك لترتيب زيارتك وقياس نتائجها فقط.', go: 'إرسال', going: 'جارٍ الإرسال…',
+    saved: 'حُفظت بياناتك. سنتواصل معك على واتساب.',
+    e_name: 'نرجو كتابة الاسم.', e_platform: 'نرجو إضافة حساب Instagram أو TikTok.',
+    e_ig: 'نرجو التحقق من حساب Instagram.', e_tt: 'نرجو التحقق من حساب TikTok.',
+    e_igF: 'نرجو كتابة عدد متابعي Instagram، مثل 128K.', e_ttF: 'نرجو كتابة عدد متابعي TikTok، مثل 20K.',
+    e_igQ: 'نسبة قطر يجب أن تكون بين 0 و100.', e_ttQ: 'نسبة قطر يجب أن تكون بين 0 و100.',
+    e_phone: 'نرجو التحقق من رقم واتساب مع رمز الدولة.', link: 'الرابط غير صالح. نرجو طلب رابط جديد.',
+    e_link: 'الرابط غير صالح. نرجو طلب رابط جديد.', e_fail: 'تعذّر الإرسال. نرجو المحاولة مرة أخرى.'
+  }
+};
+var loadFailed = false, busy = false, saved = false, error = '';
+function onLang(){
+  document.title = t('title');
+  if (loadFailed) $('load').textContent = t('noLoad');
+  $('h').textContent = saved ? t('thanks') : (D.brand || t('title'));
+  $('go').textContent = busy ? t('going') : t('go'); $('go').disabled = busy;
+  $('err').hidden = !error; $('err').textContent = error ? (t('e_' + error) || t('e_fail')) : '';
+}
+function start(){
+  $('load').hidden = false; $('retry').hidden = true; loadFailed = false; applyLang();
+  api('me', { i: D.i, t: D.t }).then(function(r){
+    $('load').hidden = true;
+    if (r.error) { $('bad').hidden = false; return; }
+    D.brand = r.brand; $('name').value = r.name; $('ig').value = r.ig; $('tt').value = r.tt; $('f').hidden = false; onLang();
+  }).catch(function(){ loadFailed = true; $('retry').hidden = false; onLang(); });
+}
+  $('f').addEventListener('submit', function(e){
+    e.preventDefault(); if (busy) return;
+    error = ''; busy = true; onLang();
+    var v = {}; ['name','ig','igF','igQ','tt','ttF','ttQ','phone'].forEach(function(k){ v[k] = $(k).value.trim(); });
+    api('save', { i: D.i, t: D.t, data: v }).then(function(r){
+      busy = false;
+      if (r && r.ok) { saved = true; $('f').hidden = true; $('done').hidden = false; onLang(); window.scrollTo(0, 0); return; }
+      error = (r && r.error) || 'fail'; onLang();
+      var x = $(error === 'platform' ? 'ig' : error); if (x && x.focus) x.focus();
+    }).catch(function(){ busy = false; error = 'fail'; onLang(); });
+  });
+$('retry').addEventListener('click', start);
+start();
+</script></body></html>
