@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F7;color:#1D2430;font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:4px 0 4px;color:#1F3864}
+.sub{margin:0 0 18px;color:#5A6474;font-size:14px}
+label,.lab{display:block;font-weight:600;margin:16px 0 6px}
+input,select,textarea{width:100%;min-height:48px;padding:11px 12px;font:inherit;color:inherit;background:#fff;border:1px solid #B9C0CB;border-radius:8px;-webkit-appearance:none;appearance:none}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #8FB0E6;outline-offset:1px;border-color:#1F3864}
+button,.btn{display:block;width:100%;min-height:52px;margin-top:12px;padding:13px;border:0;border-radius:8px;background:#1F3864;color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6}
+.wa{background:#1B7F4B}.plain{background:#fff;color:#1F3864;border:1px solid #1F3864}
+.box{margin-top:10px;padding:11px 12px;border-radius:8px;background:#fff;border:1px solid #D9DDE4;font-size:14px}
+.warn{background:#FFF4DC;border-color:#E3B341}.err{background:#FDEBEA;border-color:#D9635B}.good{background:#E8F5EE;border-color:#5FAE84}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.top h1{margin-top:8px}
+#lang{display:inline-flex;align-items:center;gap:7px;flex:none;width:auto;min-height:44px;margin:0;padding:8px 13px;background:#fff;color:#1F3864;border:1px solid #B9C0CB;border-radius:22px;font-size:14px}
+#lang svg{width:18px;height:18px}
+.hint{margin:5px 0 0;color:#5A6474;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin-top:10px;font-weight:500;font-size:14px}
+summary{margin-top:18px;padding:6px 0;cursor:pointer;color:#1F3864;font-weight:600}
+fieldset{margin:18px 0 0;padding:4px 14px 14px;border:1px solid #D9DDE4;border-radius:10px;background:#fff}
+legend{padding:0 6px;font-weight:700;color:#1F3864}
+[hidden]{display:none!important}
+.load{color:#5A6474;font-size:14px;margin:18px 0}
