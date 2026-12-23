@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>New invitation</title><link rel="icon" href="assets/icon.png"><link rel="apple-touch-icon" href="assets/icon.png"><meta name="apple-mobile-web-app-title" content="Invitations">
+<link rel="stylesheet" href="assets/style.css"></head><body><main>
+<div class="top"><h1 id="h"></h1><button id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg><span></span></button></div>
+<p id="load" class="load" data-t="load"></p>
+<button id="retry" class="plain" type="button" data-t="retry" hidden></button>
+<div id="bad" class="box err" data-t="badlink" hidden></div>
+<form id="f" novalidate hidden>
+  <p class="sub" id="sub"></p>
+  <label for="acc" data-t="acc"></label>
+  <input id="acc" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@name" list="people">
+  <datalist id="people"></datalist>
+  <div id="who" class="box" hidden></div>
+  <div id="newf" hidden>
+    <label for="fol" data-t="fol"></label>
+    <input id="fol" dir="ltr" placeholder="128K" autocomplete="off">
+    <p class="hint" data-t="folHint"></p>
+  </div>
+  <label for="off" data-t="off"></label>
+  <select id="off" dir="ltr"><option value="" data-t="offPick"></option></select>
+  <label for="date" data-t="date"></label>
+  <input id="date" type="date">
+  <div id="rep" class="box warn" hidden></div>
+  <div id="sum" class="box" hidden></div>
+  <details><summary data-t="more"></summary>
+    <div id="namef"><label for="name" data-t="name"></label><input id="name" dir="auto" autocomplete="off"></div>
+    <label for="qty" data-t="qty"></label><input id="qty" type="number" min="1" max="20" value="1" dir="ltr">
+    <label for="del" data-t="del"></label><textarea id="del" dir="ltr"></textarea>
+    <label for="notes" data-t="notes"></label><input id="notes" dir="auto" autocomplete="off">
+  </details>
+  <div id="err" class="box err" role="alert" hidden></div>
+  <button id="go" type="submit"></button>
+</form>
+<section id="done" hidden>
+  <div id="doneTxt" class="box good"></div>
+  <div id="ask">
+    <p class="lab" data-t="ask"></p>
+    <a id="waEn" class="btn wa" target="_blank" rel="noopener" data-t="waEn"></a>
+    <a id="waAr" class="btn wa" target="_blank" rel="noopener" data-t="waAr"></a>
+    <p class="hint" data-t="waHint"></p>
+  </div>
+  <button id="again" class="plain" type="button" data-t="again"></button>
+</section>
+</main><script src="assets/common.js"></script><script>
+var LINK = HASH.split('&'), KEY = LINK[0];
+var D = { offerings: [], people: [], cooldown: 30, today: '', test: LINK[1] === 'test' };
+var T = {
+  en: {
+    load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.',
+    title: 'New invitation', sent: 'Sent for approval', sub: 'Saved to the tracker and sent for approval.',
+    test: 'Test mode: the approval request comes to your own email.',
+    acc: 'Influencer', fol: 'Followers (optional)', folHint: 'Shown in the approval request.', off: 'Offering', offPick: 'Choose an offering',
+    date: 'Date', more: 'Optional changes', name: 'Influencer name', qty: 'Quantity (persons or packages)', del: 'Agreed content', notes: 'Notes',
+    go: 'Send for approval', going: 'Sending…', ask: 'Ask for their details on WhatsApp', waEn: 'Message in English', waAr: 'Message in Arabic',
+    waHint: 'Opens WhatsApp with a ready message. Choose the chat, then send it.', again: 'Another invitation',
+    isNew: 'New influencer. A record will be created.',
+    known: function(n){ return 'On file: ' + n + '.'; }, last: function(d){ return ' Latest visit date: ' + d + '.'; }, none: ' No visits so far.',
+    stat: function(x){ return ' Note: status is ' + x + '.'; },
+    rep: function(n, same, list){ return 'Another invitation within ' + n + ' days' + (same ? ' at the same outlet' : '') + ': ' + list + '. You can still continue.'; },
+    value: function(v){ return 'Value: QAR ' + v; }, sep: ', ',
+    done: function(id, n, a){ return id + ', ' + n + '. The request was sent to ' + a + '.'; },
+    badlink: 'This link is not valid. Open the page from the link in the Settings tab.',
+    account: 'The account could not be read. Type it like @name, or paste the profile link.', needAcc: 'Enter the influencer account.',
+    offering: 'Choose an offering.', date_: 'Choose a valid date, today or later.', unavailable: 'This offering is not available on that date.',
+    qty_: 'The quantity should be between 1 and 20.', followers: 'The follower count could not be read. Example: 128000 or 128K.',
+    deliverables: 'Enter the agreed content.', dup: 'This invitation is already recorded, with the same influencer, offering and date.',
+    unsent: function(d){ return 'Saved in the tracker but not sent. Missing: ' + d; },
+    fail: 'No confirmation came back. Check the tracker before sending again.'
+  },
+  ar: {
+    load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
+    title: 'دعوة جديدة', sent: 'أُرسلت للموافقة', sub: 'تُسجَّل في الجدول وتُرسل للموافقة.',
+    test: 'وضع الاختبار: يصل طلب الموافقة إلى بريدك أنت.',
+    acc: 'المؤثر', fol: 'عدد المتابعين (اختياري)', folHint: 'يظهر في طلب الموافقة.', off: 'العرض', offPick: 'اختر العرض',
+    date: 'التاريخ', more: 'تعديلات اختيارية', name: 'اسم المؤثر', qty: 'العدد (أشخاص أو باقات)', del: 'المحتوى المطلوب', notes: 'ملاحظات',
+    go: 'إرسال للموافقة', going: 'جارٍ الإرسال…', ask: 'اطلب بيانات المؤثر على واتساب', waEn: 'رسالة بالإنجليزية', waAr: 'رسالة بالعربية',
+    waHint: 'تفتح واتساب برسالة جاهزة. اختر المحادثة ثم أرسلها.', again: 'دعوة أخرى',
+    isNew: 'مؤثر جديد، سيُنشأ له سجل.',
+    known: function(n){ return 'مسجّل: ' + n + '.'; }, last: function(d){ return ' آخر موعد: ' + d + '.'; }, none: ' لا زيارات سابقة.',
+    stat: function(x){ return ' تنبيه: حالته ' + x + '.'; },
+    rep: function(n, same, list){ return 'له دعوة أخرى خلال ' + n + ' يومًا' + (same ? ' في المنفذ نفسه' : '') + ': ' + list + '. يمكنك المتابعة.'; },
+    value: function(v){ return 'القيمة: ' + v + ' ر.ق'; }, sep: '، ',
+    done: function(id, n, a){ return id + '، ' + n + '. وصل الطلب إلى ' + a + '.'; },
+    badlink: 'الرابط غير صالح. افتح الصفحة من الرابط الموجود في تبويب Settings.',
+    account: 'لم نتعرّف على الحساب. اكتبه مثل \u2066@name\u2069 أو الصق رابط الصفحة الشخصية.', needAcc: 'اكتب حساب المؤثر.',
+    offering: 'اختر العرض.', date_: 'اختر تاريخًا صحيحًا، اليوم أو بعده.', unavailable: 'هذا العرض غير متاح في التاريخ المختار.',
+    qty_: 'العدد يجب أن يكون بين 1 و20.', followers: 'عدد المتابعين غير مفهوم. مثال: 128000 أو 128K.',
+    deliverables: 'اكتب المحتوى المطلوب من المؤثر.', dup: 'هذه الدعوة مسجّلة من قبل: المؤثر والعرض والتاريخ أنفسهم.',
+    unsent: function(d){ return 'حُفظت الدعوة في الجدول ولم تُرسل. الناقص: ' + d; },
+    fail: 'لم يصل تأكيد. تحقق من الجدول قبل إعادة الإرسال.'
+  }
+};
+var loadFailed = false, busy = false, result = null, error = null;
+var norm = function(s){ return String(s || '').trim().replace(/^@+/, '').toLowerCase(); };
+function read(raw){
+  var s = String(raw || '').trim(), m = s.match(/(instagram\.com|tiktok\.com)\/([^\s?#\/]*)/i);
+  return m ? { h: norm(m[2]), tt: /tiktok/i.test(m[1]) } : { h: norm(s), tt: false };
+}
+function person(){
+  var a = read($('acc').value);
+  if (!a.h) return null;
+  return D.people.find(function(p){ return norm(a.tt ? p.tt : p.ig) === a.h; }) || null;
+}
+function offering(){ return D.offerings.find(function(o){ return o.id === $('off').value; }) || null; }
+function show(el, txt){ el.hidden = !txt; el.textContent = txt || ''; }
+function iso(s){ return '\u2068' + s + '\u2069'; }
+function dmy(s){ return s.split('-').reverse().join('/'); }
+function errText(){
+  if (!error) return '';
+  var m = t({ date: 'date_', qty: 'qty_' }[error.error] || error.error);
+  return typeof m === 'function' ? m(error.detail || '') : (m || t('fail'));
+}
+function update(){
+  var p = person(), o = offering(), typed = read($('acc').value).h.length > 1, date = $('date').value;
+  var bad = p && (p.status === 'Paused' || p.status === 'Blacklisted');
+  $('newf').hidden = !(typed && !p); $('namef').hidden = !!p;
+  var x = '';
+  if (p) {
+    var past = p.visits.map(function(v){ return v.d; }).sort();
+    x = t('known')(iso(p.name)) + (past.length ? t('last')(iso(dmy(past[past.length - 1]))) : t('none')) + (bad ? t('stat')(p.status) : '');
+  } else if (typed) x = t('isNew');
+  show($('who'), x);
+  $('who').className = 'box' + (bad ? ' warn' : '');
+  var rep = '';
+  if (p && date) {
+    var near = p.visits.filter(function(v){ return Math.abs(new Date(v.d) - new Date(date)) / 864e5 < D.cooldown; });
+    if (near.length) rep = t('rep')(D.cooldown, o && near.some(function(v){ return v.o === o.outlet; }),
+      near.map(function(v){ return iso(v.o) + ' ' + iso(dmy(v.d)); }).join(t('sep')));
+  }
+  show($('rep'), rep);
+  var q = Number($('qty').value) || 1;
+  $('sum').hidden = !o; $('sum').textContent = '';
+  if (o) {
+    var a = document.createElement('div'); a.textContent = t('value')((o.price * q).toLocaleString('en-US'));
+    var b = document.createElement('div'); b.dir = 'ltr'; b.style.textAlign = L === 'ar' ? 'right' : 'left'; b.textContent = $('del').value;
+    $('sum').append(a, b);
+  }
+}
+function onLang(){
+  document.title = t('title');
+  if (loadFailed) $('load').textContent = t('noLoad');
+  $('h').textContent = result ? t('sent') : t('title');
+  $('sub').textContent = D.test ? t('test') : t('sub');
+  $('go').textContent = busy ? t('going') : t('go'); $('go').disabled = busy;
+  show($('err'), errText());
+  if (D.bad) return;
+  update();
+  if (result) $('doneTxt').textContent = t('done')(iso(result.id), iso(result.name), iso(result.approver));
+}
+function reset(){
+  $('f').reset(); result = null; error = null; busy = false;
+  $('done').hidden = true; $('f').hidden = false; onLang(); window.scrollTo(0, 0);
+}
+function start(){
+  $('load').hidden = false; $('retry').hidden = true; loadFailed = false; applyLang();
+  api('newData', { key: KEY }).then(function(r){
+    $('load').hidden = true;
+    if (r.error) { D.bad = true; $('bad').hidden = false; return; }
+    Object.assign(D, r);
+    D.offerings.forEach(function(o){ $('off').add(new Option(o.label.replace(/\s*\((QAR|price)[^)]*\)\s*$/, ''), o.id)); });
+    D.people.forEach(function(p){ var x = document.createElement('option'); x.value = p.ig || p.tt; x.label = p.name; if (x.value) $('people').append(x); });
+    $('date').min = D.today;
+    reset();
+  }).catch(function(){ loadFailed = true; $('retry').hidden = false; onLang(); });
+}
+$('off').addEventListener('change', function(){ var o = offering(); $('del').value = o ? o.deliverables : ''; });
+  var typed = function(){ error = null; $('err').hidden = true; update(); };
+  $('f').addEventListener('input', typed); $('f').addEventListener('change', typed);
+  $('f').addEventListener('submit', function(e){
+    e.preventDefault(); if (busy) return;
+    var miss = !$('acc').value.trim() ? 'needAcc' : !$('off').value ? 'offering' : !$('date').value ? 'date' : '';
+    error = miss ? { error: miss } : null;
+    if (miss) return onLang();
+    busy = true; onLang();
+    var who = person(), o = offering(), sent = { account: $('acc').value, offering: o.id, date: $('date').value, qty: $('qty').value,
+      deliverables: $('del').value, notes: $('notes').value, name: who ? '' : $('name').value, followers: who ? '' : $('fol').value, test: D.test };
+    api('create', { key: KEY, data: sent }).then(function(r){
+      busy = false;
+      if (!r || r.error) { error = r || { error: 'fail' }; return onLang(); }
+      result = r;
+      $('waEn').href = r.en; $('waAr').href = r.ar; $('ask').hidden = r.submitted;
+      if (who) who.visits.push({ d: sent.date, o: o.outlet });
+      $('f').hidden = true; $('done').hidden = false; onLang(); window.scrollTo(0, 0);
+    }).catch(function(){ busy = false; error = { error: 'fail' }; onLang(); });
+  });
+  $('again').addEventListener('click', reset);
+$('retry').addEventListener('click', start);
+start();
+</script></body></html>
