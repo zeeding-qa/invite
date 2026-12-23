@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#A0035B">
+<title>Invitation approval</title><link rel="icon" href="../assets/icon.png?v=2"><link rel="apple-touch-icon" href="../assets/icon.png?v=2"><meta name="apple-mobile-web-app-title" content="Approval">
+<link rel="stylesheet" href="../assets/style.css?v=3"></head><body><main>
+<header class="brand"><img src="../assets/logo.png?v=2" width="540" height="350" alt="Best Plaza West Bay Hotel"><button id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg><span></span></button></header>
+<h1 id="h"></h1>
+<p id="load" class="load" data-t="load"></p>
+<button id="retry" class="plain" type="button" data-t="retry" hidden></button>
+<div id="bad" class="box" hidden></div>
+<form id="f" hidden>
+  <dl id="info"></dl>
+  <label for="c" data-t="comment"></label>
+  <textarea id="c" dir="auto" maxlength="500"></textarea>
+  <div id="err" class="box err" role="alert" hidden></div>
+  <button id="go" type="submit"></button>
+</form>
+<section id="done" hidden><div class="box good" id="doneTxt"></div></section>
+</main><script src="../assets/common.js?v=2"></script><script>
+var Q = new URLSearchParams(location.search);
+var ID = Q.get('id') || '', TOKEN = Q.get('t') || '', ACTION = Q.get('a') === 'reject' ? 'reject' : 'approve';
+var T = {
+  en: {
+    load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.',
+    approve: 'Approve invitation', reject: 'Reject invitation', goApprove: 'Confirm approval', goReject: 'Confirm rejection', going: 'Saving…',
+    comment: 'Comment (optional)', name: 'Influencer', account: 'Account', followers: 'Followers', offering: 'Offering', date: 'Date', qty: 'Quantity',
+    value: 'Value', deliverables: 'Agreed content', qar: function(v){ return 'QAR ' + v; },
+    Approved: 'Approved', Rejected: 'Rejected', Pending: 'Pending',
+    okApprove: 'The approval is recorded. Thank you.', okReject: 'The rejection is recorded. Thank you.',
+    used: function(s){ return 'This invitation has already been answered' + (s ? '. Current status: ' + s : '') + '.'; },
+    bad: 'This link is not valid.', fail: 'No confirmation came back. Open the link again to check the status.'
+  },
+  ar: {
+    load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
+    approve: 'الموافقة على الدعوة', reject: 'رفض الدعوة', goApprove: 'تأكيد الموافقة', goReject: 'تأكيد الرفض', going: 'جارٍ الحفظ…',
+    comment: 'تعليق (اختياري)', name: 'المؤثر', account: 'الحساب', followers: 'المتابعون', offering: 'العرض', date: 'التاريخ', qty: 'العدد',
+    value: 'القيمة', deliverables: 'المحتوى المطلوب', qar: function(v){ return v + ' ر.ق'; },
+    Approved: 'موافق عليها', Rejected: 'مرفوضة', Pending: 'بانتظار الموافقة',
+    okApprove: 'سُجّلت الموافقة. شكرًا لك.', okReject: 'سُجّل الرفض. شكرًا لك.',
+    used: function(s){ return 'سبق الرد على هذه الدعوة' + (s ? '. حالتها الآن: ' + s : '') + '.'; },
+    bad: 'الرابط غير صالح.', fail: 'لم يصل تأكيد. افتح الرابط مرة أخرى للتحقق من الحالة.'
+  }
+};
+var loadFailed = false, busy = false, info = null, problem = null, saved = false, failed = false;
+function problemText(){ return problem.error === 'used' ? t('used')(t(problem.status) || '') : t('bad'); }
+function onLang(){
+  document.title = t(ACTION); $('h').textContent = t(ACTION);
+  if (loadFailed) $('load').textContent = t('noLoad');
+  if (problem) $('bad').textContent = problemText();
+  $('go').textContent = busy ? t('going') : t(ACTION === 'reject' ? 'goReject' : 'goApprove'); $('go').disabled = busy;
+  $('go').className = ACTION === 'reject' ? 'no' : 'yes';
+  $('err').hidden = !failed; $('err').textContent = failed ? t('fail') : '';
+  $('doneTxt').textContent = t(ACTION === 'reject' ? 'okReject' : 'okApprove');
+  if (info) {
+    $('info').textContent = '';
+    ['name','account','followers','offering','date','qty','value','deliverables'].forEach(function(k){
+      var v = info[k]; if (v === '' || v === undefined || v === null) return;
+      if (typeof v === 'number') v = v.toLocaleString('en-US');
+      if (k === 'value') v = t('qar')(v);
+      var a = document.createElement('dt'), b = document.createElement('dd'), s = document.createElement('bdi');
+      a.textContent = t(k); s.textContent = v; b.append(s); $('info').append(a, b);
+    });
+  }
+}
+function stop(r){ problem = r; $('f').hidden = true; $('bad').hidden = false; onLang(); }
+function start(){
+  $('load').hidden = false; $('retry').hidden = true; loadFailed = false; applyLang();
+  api('decisionInfo', { id: ID, t: TOKEN }).then(function(r){
+    $('load').hidden = true;
+    if (r.error === 'fail') throw new Error('server');
+    if (r.error) return stop(r);
+    info = r; $('f').hidden = false; onLang();
+  }).catch(function(){ $('load').hidden = false; loadFailed = true; $('retry').hidden = false; onLang(); });
+}
+$('f').addEventListener('submit', function(e){
+  e.preventDefault(); if (busy) return;
+  busy = true; failed = false; onLang();
+  api('decide', { id: ID, t: TOKEN, decision: ACTION, comment: $('c').value }).then(function(r){
+    busy = false;
+    if (r.ok) { saved = true; $('f').hidden = true; $('done').hidden = false; return onLang(); }
+    if (r.error === 'fail') { failed = true; return onLang(); }
+    stop(r);
+  }).catch(function(){ busy = false; failed = true; onLang(); });
+});
+$('retry').addEventListener('click', start);
+start();
+</script></body></html>
