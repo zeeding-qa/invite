@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#A0035B">
+<title>Offers</title><link rel="icon" href="../assets/icon.png?v=2"><link rel="apple-touch-icon" href="../assets/icon.png?v=2"><meta name="apple-mobile-web-app-title" content="Offers">
+<link rel="stylesheet" href="../assets/style.css?v=3"><style>
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#F0E3EA;border-radius:10px}
+.seg button{min-height:46px;margin:0;padding:8px;background:transparent;color:#A0035B;border-radius:7px}
+.seg button[aria-pressed=true]{background:#A0035B;color:#fff}
+.seg.sm{background:#EFEAEC}.seg.sm button{color:#414141;font-weight:600}.seg.sm button[aria-pressed=true]{background:#fff;color:#A0035B;box-shadow:0 0 0 1px #C4BCC0}
+h2{margin:20px 0 2px;font-size:16px;color:#A0035B}
+.of{margin-top:10px;padding:12px 14px;background:#fff;border:1px solid #E3DADF;border-radius:10px}
+.of b{display:block}.of small{display:block;color:#5E5A5C;font-size:14px}
+.of .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.of button{min-height:44px;margin:0;padding:8px 16px}.of .row>button{flex:none;width:auto}
+.of .ask{margin-top:10px;padding-top:10px;border-top:1px solid #F0E9EC;font-size:14px}.of .ask p{margin:0 0 10px}
+.of .ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head><body><main>
+<header class="brand"><img src="../assets/logo.png?v=2" width="540" height="350" alt="Best Plaza West Bay Hotel"><button id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg><span></span></button></header>
+<h1 id="h"></h1>
+<p id="load" class="load" data-t="load"></p>
+<button id="retry" class="plain" type="button" data-t="retry" hidden></button>
+<div id="bad" class="box err" data-t="badlink" hidden></div>
+<div id="app" hidden>
+<div class="seg" id="tabs"><button type="button" data-v="add" data-t="tabAdd"></button><button type="button" data-v="rem" data-t="tabRem"></button></div>
+<div id="msg" class="box" role="status" hidden></div>
+<form id="f" novalidate>
+  <label for="outlet" data-t="outlet"></label>
+  <select id="outlet" dir="ltr"><option value="" data-t="pick"></option></select>
+  <label for="name" data-t="name"></label>
+  <input id="name" dir="auto" autocomplete="off" maxlength="80" placeholder="Seafood Staycation Package">
+  <p class="hint" data-t="nameHint"></p>
+  <label for="price" data-t="price"></label>
+  <input id="price" dir="ltr" inputmode="numeric" autocomplete="off">
+  <p class="lab" data-t="basis"></p>
+  <div class="seg sm" id="basis"><button type="button" data-v="Per Person" data-t="perPerson"></button><button type="button" data-v="Per Package" data-t="perPack"></button></div>
+  <div id="paxf"><label for="pax" data-t="pax"></label><input id="pax" type="number" min="1" max="50" value="2" dir="ltr"></div>
+  <label for="type" data-t="type"></label>
+  <select id="type" dir="ltr"><option value="" data-t="pick"></option></select>
+  <label for="del" data-t="del"></label><textarea id="del" dir="auto" maxlength="300" placeholder="1 Reel + 2 Stories, within 2 days of the visit"></textarea>
+  <p class="hint" data-t="delHint"></p>
+  <details><summary data-t="more"></summary>
+    <div class="two"><div><label for="from" data-t="from"></label><input id="from" type="date"></div><div><label for="to" data-t="to"></label><input id="to" type="date"></div></div>
+    <p class="hint" data-t="datesHint"></p>
+    <label for="notes" data-t="notes"></label><input id="notes" dir="auto" autocomplete="off" maxlength="200">
+  </details>
+  <div id="err" class="box err" role="alert" hidden></div>
+  <button id="go" type="submit"></button>
+</form>
+<section id="rem" hidden>
+  <p class="hint" data-t="remHint"></p>
+  <div id="err2" class="box err" role="alert" hidden></div>
+  <div id="on"></div>
+  <details id="offd"><summary id="offs"></summary><div id="offl"></div></details>
+</section>
+</div>
+</main><script src="../assets/common.js?v=2"></script><script>
+var KEY = HASH.split('&')[0];
+var D = { offers: [], outlets: [], types: [], today: '' };
+var T = {
+  en: {
+    load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.',
+    title: 'Offers', tabAdd: 'Add offer', tabRem: 'Remove offer', pick: 'Choose',
+    outlet: 'Outlet', name: 'Offer or package name', nameHint: 'Write it in English. It appears in the approval request, team emails and WhatsApp messages.',
+    price: 'Retail price (QAR)', basis: 'Price is', perPerson: 'Per person', perPack: 'Per package', pax: 'Persons in the package',
+    type: 'Invitation type', del: 'Content we ask for', delHint: 'Filled in on every new invitation for this offer. You can change it there.',
+    more: 'Optional: dates and notes', from: 'Valid from', to: 'Valid to', datesHint: 'Leave empty if the offer is always available.', notes: 'Notes',
+    go: 'Add offer', going: 'Saving…',
+    remHint: 'A removed offer disappears from the lists. Its record and past invitations stay.',
+    remove: 'Remove', restore: 'Turn on', cancel: 'Cancel', yes: 'Yes, remove', wait: 'Saving…',
+    ask: function(n){ return n ? 'Upcoming invitations on this offer: ' + n + '. They stay as they are. Remove it from the lists?' : 'Remove this offer from the lists?'; },
+    stopped: function(n){ return 'Removed offers (' + n + ')'; }, none: 'No active offers.',
+    qar: function(v){ return 'QAR ' + v; }, noPrice: 'No price', dates: function(a, b){ return (a ? 'from ' + a : '') + (a && b ? ' ' : '') + (b ? 'to ' + b : ''); },
+    added: function(n){ return 'Added: ' + n + '. It is now on the invitation page.'; }, removed: function(n){ return 'Removed: ' + n + '.'; }, restored: function(n){ return 'Active again: ' + n + '.'; },
+    badlink: 'This link is not valid. Open the page from the link in the Settings tab.',
+    e: { outlet: 'Choose an outlet.', name: 'Enter the offer name.', price: 'Enter the price as a whole number, for example 295.', basis: 'Choose per person or per package.',
+      pax: 'Persons should be between 1 and 50.', type: 'Choose the invitation type.', deliverables: 'Enter the content we ask for.',
+      dates: 'Check the dates. The end date should be today or later, and not before the start date.',
+      dup: 'An active offer with this name already exists at this outlet.', dupOff: 'This offer exists but was removed. Turn it on under Remove offer.',
+      gone: 'This offer was not found. The list has been refreshed.', badlink: 'This link is no longer valid.', fail: 'No confirmation came back. Reload the page to check before trying again.' }
+  },
+  ar: {
+    load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
+    title: 'العروض', tabAdd: 'إضافة عرض', tabRem: 'إزالة عرض', pick: 'اختر',
+    outlet: 'المنفذ', name: 'اسم العرض أو الباقة', nameHint: 'اكتبه بالإنجليزية، فهو يظهر في طلب الموافقة ورسائل الفرق وواتساب.',
+    price: 'السعر الأصلي (ر.ق)', basis: 'السعر', perPerson: 'للشخص', perPack: 'للباقة', pax: 'عدد الأشخاص في الباقة',
+    type: 'نوع الدعوة', del: 'المحتوى المطلوب', delHint: 'يُملأ تلقائيًا في كل دعوة جديدة على هذا العرض، ويمكنك تعديله هناك.',
+    more: 'اختياري: التواريخ والملاحظات', from: 'متاح من', to: 'متاح حتى', datesHint: 'اتركهما فارغين إذا كان العرض متاحًا دائمًا.', notes: 'ملاحظات',
+    go: 'إضافة العرض', going: 'جارٍ الحفظ…',
+    remHint: 'العرض المُزال يختفي من القوائم، ويبقى سجله ودعواته السابقة.',
+    remove: 'إزالة', restore: 'تفعيل', cancel: 'إلغاء', yes: 'نعم، أزله', wait: 'جارٍ الحفظ…',
+    ask: function(n){ return n ? 'الدعوات القادمة على هذا العرض: ' + n + '، وستبقى كما هي. هل تزيله من القوائم؟' : 'هل تزيل هذا العرض من القوائم؟'; },
+    stopped: function(n){ return 'العروض المُزالة (' + n + ')'; }, none: 'لا توجد عروض فعّالة.',
+    qar: function(v){ return v + ' ر.ق'; }, noPrice: 'بلا سعر', dates: function(a, b){ return (a ? 'من ' + a : '') + (a && b ? ' ' : '') + (b ? 'حتى ' + b : ''); },
+    added: function(n){ return 'أُضيف العرض: ' + n + '. وهو متاح الآن في صفحة الدعوة.'; }, removed: function(n){ return 'أُزيل العرض: ' + n + '.'; }, restored: function(n){ return 'عاد العرض فعّالًا: ' + n + '.'; },
+    badlink: 'الرابط غير صالح. افتح الصفحة من الرابط الموجود في تبويب Settings.',
+    e: { outlet: 'اختر المنفذ.', name: 'اكتب اسم العرض.', price: 'اكتب السعر رقمًا صحيحًا، مثل 295.', basis: 'اختر: للشخص أو للباقة.',
+      pax: 'عدد الأشخاص يجب أن يكون بين 1 و50.', type: 'اختر نوع الدعوة.', deliverables: 'اكتب المحتوى المطلوب.',
+      dates: 'راجع التاريخين: النهاية اليوم أو بعده، وليست قبل البداية.',
+      dup: 'يوجد عرض فعّال بهذا الاسم في المنفذ نفسه.', dupOff: 'هذا العرض موجود لكنه مُزال. فعّله من تبويب «إزالة عرض».',
+      gone: 'لم نجد هذا العرض، وحُدّثت القائمة.', badlink: 'لم يعد هذا الرابط صالحًا.', fail: 'لم يصل تأكيد. أعد تحميل الصفحة وتحقق قبل المحاولة مجددًا.' }
+  }
+};
+var TYPE_OF = { 'Long Stay': 'Long Stay Experience', 'Pool': 'Pool Day', 'Wedding Halls': 'Showcase Event', 'Catering': 'Tasting' };
+var view = 'add', basis = 'Per Person', loaded = false, loadFailed = false, busy = '', asking = '', error = '', note = null, autoDel = '';
+function iso(s){ return '\u2068' + s + '\u2069'; }
+function dmy(s){ return s ? iso(s.split('-').reverse().join('/')) : ''; }
+function show(el, txt){ el.hidden = !txt; el.textContent = txt || ''; }
+function el(tag, cls, txt){ var x = document.createElement(tag); if (cls) x.className = cls; if (txt) x.textContent = txt; return x; }
+function button(txt, cls, fn){ var b = el('button', cls, txt); b.type = 'button'; b.disabled = !!busy; b.addEventListener('click', fn); return b; }
+function press(box, v){ box.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v === v); }); }
+function card(o){
+  var c = el('div', 'of'), r = el('div', 'row'), i = el('div');
+  var n = el('b', '', o.name); n.dir = 'auto';
+  var per = o.basis === 'Per Package' ? t('perPack') : o.basis === 'Per Person' ? t('perPerson') : '';
+  i.append(n, el('small', '', iso(o.outlet)), el('small', '', [typeof o.price === 'number' ? t('qar')(o.price.toLocaleString('en-US')) : t('noPrice'), per].filter(Boolean).join(' · ')));
+  if (o.from || o.to) i.append(el('small', '', t('dates')(dmy(o.from), dmy(o.to))));
+  r.append(i); c.append(r);
+  if (!o.active) r.append(button(busy === o.id ? t('wait') : t('restore'), 'plain', function(){ change(o, true); }));
+  else if (asking !== o.id) r.append(button(t('remove'), 'plain', function(){ asking = o.id; error = ''; note = null; onLang(); }));
+  else {
+    var a = el('div', 'ask'), d = el('div');
+    d.append(button(busy === o.id ? t('wait') : t('yes'), 'no', function(){ change(o, false); }), button(t('cancel'), 'plain', function(){ asking = ''; onLang(); }));
+    a.append(el('p', '', t('ask')(o.used)), d); c.append(a);
+  }
+  return c;
+}
+function lists(){
+  var on = D.offers.filter(function(o){ return o.active; }), off = D.offers.filter(function(o){ return !o.active; });
+  $('on').textContent = ''; $('offl').textContent = '';
+  on.forEach(function(o){ $('on').append(card(o)); }); off.forEach(function(o){ $('offl').append(card(o)); });
+  if (!on.length) $('on').append(el('p', 'load', t('none')));
+  $('offd').hidden = !off.length; $('offs').textContent = t('stopped')(off.length);
+}
+function onLang(){
+  document.title = t('title'); $('h').textContent = t('title');
+  if (loadFailed) $('load').textContent = t('noLoad');
+  if (!loaded) return;
+  press($('tabs'), view); press($('basis'), basis);
+  $('f').hidden = view !== 'add'; $('rem').hidden = view !== 'rem'; $('paxf').hidden = basis !== 'Per Package';
+  $('go').textContent = busy === 'add' ? t('going') : t('go'); $('go').disabled = !!busy;
+  var m = error ? (t('e')[error] || t('e').fail) : '';
+  show($('err'), view === 'add' ? m : ''); show($('err2'), view === 'rem' ? m : '');
+  show($('msg'), note ? t(note[0])(iso(note[1])) : ''); $('msg').className = 'box good';
+  lists();
+}
+function suggest(){
+  var ty = $('type').value, o = D.offers.filter(function(x){ return x.type === ty && x.deliverables; });
+  var s = ty ? ((o.filter(function(x){ return x.active; })[0] || o[0] || {}).deliverables || '') : '';
+  if (!$('del').value.trim() || $('del').value === autoDel) { $('del').value = s; autoDel = s; }
+}
+function outletChanged(){
+  var v = $('outlet').value, o = D.offers.filter(function(x){ return x.outlet === v; });
+  var kinds = o.map(function(x){ return x.type; }).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
+  var ty = kinds.length === 1 ? kinds[0] : kinds.length ? '' : (TYPE_OF[v] || '');
+  $('type').value = D.types.indexOf(ty) >= 0 ? ty : '';
+  basis = o.length ? (o[0].basis === 'Per Package' ? 'Per Package' : 'Per Person') : /Stay|Wedding/.test(v) ? 'Per Package' : 'Per Person';
+  suggest(); onLang();
+}
+function reset(){ $('f').reset(); $('f').querySelector('details').open = false; basis = 'Per Person'; autoDel = ''; }
+function put(d){ if (d) Object.assign(D, d); }
+function change(o, active){
+  if (busy) return;
+  busy = o.id; error = ''; note = null; onLang();
+  api('setOffer', { key: KEY, id: o.id, active: active }).then(function(r){
+    put(r.data);
+    if (r.ok) note = [active ? 'restored' : 'removed', o.name]; else error = r.error || 'fail';
+  }).catch(function(){ error = 'fail'; }).then(function(){ busy = ''; asking = ''; onLang(); window.scrollTo(0, 0); });
+}
+function start(){
+  $('load').hidden = false; $('retry').hidden = true; loadFailed = false; applyLang();
+  api('offers', { key: KEY }).then(function(r){
+    if (r.error === 'badlink') { $('load').hidden = true; $('bad').hidden = false; return; }
+    if (r.error) throw new Error(r.error);
+    put(r);
+    D.outlets.forEach(function(x){ $('outlet').add(new Option(x, x)); }); D.types.forEach(function(x){ $('type').add(new Option(x, x)); });
+    $('from').min = $('to').min = D.today;
+    loaded = true; $('load').hidden = true; $('app').hidden = false; onLang();
+  }).catch(function(){ loadFailed = true; $('load').hidden = false; $('retry').hidden = false; onLang(); });
+}
+$('tabs').addEventListener('click', function(e){ var v = e.target.dataset.v; if (!v || busy) return; view = v; error = ''; note = null; asking = ''; onLang(); });
+$('basis').addEventListener('click', function(e){ var v = e.target.dataset.v; if (v) { basis = v; onLang(); } });
+$('outlet').addEventListener('change', outletChanged);
+$('type').addEventListener('change', suggest);
+$('f').addEventListener('input', function(){ if (error || note) { error = ''; note = null; onLang(); } });
+$('f').addEventListener('submit', function(e){
+  e.preventDefault(); if (busy) return;
+  var v = function(i){ return $(i).value.trim(); };
+  note = null;
+  error = !v('outlet') ? 'outlet' : !v('name') ? 'name' : !v('price') ? 'price' : !v('type') ? 'type' : !v('del') ? 'deliverables' : '';
+  if (error) return onLang();
+  var sent = { outlet: v('outlet'), name: v('name'), price: v('price'), basis: basis, pax: v('pax'), type: v('type'), deliverables: v('del'), from: v('from'), to: v('to'), notes: v('notes') };
+  busy = 'add'; onLang();
+  api('addOffer', { key: KEY, data: sent }).then(function(r){
+    if (!r.ok) { error = r.error || 'fail'; return; }
+    put(r.data); reset(); note = ['added', sent.name];
+  }).catch(function(){ error = 'fail'; }).then(function(){ busy = ''; onLang(); if (note) window.scrollTo(0, 0); });
+});
+$('retry').addEventListener('click', start);
+start();
+</script></body></html>
