@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#A0035B">
+<title>Visit</title><link rel="icon" href="../assets/icon.png?v=2"><link rel="apple-touch-icon" href="../assets/icon.png?v=2"><meta name="apple-mobile-web-app-title" content="Visit">
+<link rel="stylesheet" href="../assets/style.css?v=3"></head><body><main>
+<header class="brand"><img src="../assets/logo.png?v=2" width="540" height="350" alt="Best Plaza West Bay Hotel"><button id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg><span></span></button></header>
+<h1 id="h"></h1>
+<p id="load" class="load" data-t="load"></p>
+<button id="retry" class="plain" type="button" data-t="retry" hidden></button>
+<div id="bad" class="box err" data-t="link" hidden></div>
+<section id="app" hidden>
+  <dl id="info"></dl>
+  <div id="msg" class="box" role="status" hidden></div>
+  <div id="err" class="box err" role="alert" hidden></div>
+  <button id="yes" class="yes" type="button"></button>
+  <button id="no" class="plain" type="button"></button>
+  <button id="send" type="button"></button>
+  <a id="form" class="btn plain" target="_blank" rel="noopener" data-t="form" hidden></a>
+</section>
+</main><script src="../assets/common.js?v=2"></script><script>
+var P = HASH.split('.'), ID = P[0], TOKEN = P[1] || '';
+var T = {
+  en: {
+    load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.', link: 'This link is not valid.',
+    attend: 'Did they attend?', waiting: 'Waiting for details', early: 'Upcoming visit', other: 'Invitation',
+    name: 'Influencer', offering: 'Offering', date: 'Visit date', deliverables: 'Agreed content',
+    yes: 'Yes, attended', no: 'No, did not attend', send: 'Send for approval without details', wait: 'Saving…', form: 'Record the content (post-visit form)',
+    Yes: 'Recorded: attended. Content follow-up has started.', 'No-show': 'Recorded: did not attend.',
+    waitTxt: 'The approval request goes out by itself once the influencer fills in the details form.', earlyTxt: 'Approved. You can record attendance from the day of the visit.',
+    otherTxt: function(s){ return 'Status: ' + s + '.'; }, sent: 'Sent for approval.', state: 'The invitation has changed. The page has been refreshed.', unsent: 'Could not be sent. Check the row in the tracker.',
+    fail: 'No confirmation came back. Reload the page to check.'
+  },
+  ar: {
+    load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.', link: 'الرابط غير صالح.',
+    attend: 'هل حضر المؤثر؟', waiting: 'بانتظار البيانات', early: 'زيارة قادمة', other: 'الدعوة',
+    name: 'المؤثر', offering: 'العرض', date: 'تاريخ الزيارة', deliverables: 'المحتوى المتفق عليه',
+    yes: 'نعم، حضر', no: 'لا، لم يحضر', send: 'إرسال للموافقة دون البيانات', wait: 'جارٍ الحفظ…', form: 'تسجيل المحتوى (نموذج ما بعد الزيارة)',
+    Yes: 'سُجّل الحضور، وبدأت متابعة المحتوى.', 'No-show': 'سُجّل عدم الحضور.',
+    waitTxt: 'يُرسل طلب الموافقة تلقائيًا بعد أن يعبّئ المؤثر بياناته.', earlyTxt: 'الدعوة موافق عليها. يمكنك تسجيل الحضور من يوم الزيارة.',
+    otherTxt: function(s){ return 'الحالة: ' + ({ Pending: 'بانتظار الموافقة', Rejected: 'مرفوضة' }[s] || s) + '.'; }, sent: 'أُرسلت للموافقة.', state: 'تغيّرت حالة الدعوة، وحُدّثت الصفحة.', unsent: 'تعذّر الإرسال. راجع الصف في الجدول.',
+    fail: 'لم يصل تأكيد. أعد تحميل الصفحة للتحقق.'
+  }
+};
+var D = null, busy = '', error = '', sent = false, loadFailed = false;
+function show(el, txt){ el.hidden = !txt; el.textContent = txt || ''; }
+function onLang(){
+  document.title = $('h').textContent = D ? t(D.state) : t('other');
+  if (loadFailed) $('load').textContent = t('noLoad');
+  if (!D) return;
+  $('info').textContent = '';
+  ['name', 'offering', 'date', 'deliverables'].forEach(function(k){
+    if (!D[k]) return;
+    var a = document.createElement('dt'), b = document.createElement('dd'), s = document.createElement('bdi');
+    a.textContent = t(k); s.textContent = k === 'date' ? D.date.split('-').reverse().join('/') : D[k]; b.append(s); $('info').append(a, b);
+  });
+  var done = D.state === 'attend' && (D.attended === 'Yes' || D.attended === 'No-show');
+  show($('msg'), sent ? t('sent') : D.state === 'attend' ? (done ? t(D.attended) : '') : D.state === 'waiting' ? t('waitTxt') : D.state === 'early' ? t('earlyTxt') : t('otherTxt')(D.status));
+  $('msg').className = 'box' + (done || sent ? ' good' : '');
+  show($('err'), error ? t(error) || t('fail') : '');
+  $('yes').hidden = D.state !== 'attend' || D.attended === 'Yes'; $('no').hidden = D.state !== 'attend' || D.attended === 'No-show'; $('send').hidden = D.state !== 'waiting';
+  ['yes', 'no', 'send'].forEach(function(k){ $(k).disabled = !!busy; $(k).textContent = busy === k ? t('wait') : t(k); });
+  $('form').hidden = !(D.attended === 'Yes' && D.form); if (D.form) $('form').href = D.form;
+}
+function set(k){
+  if (busy) return; busy = k; error = ''; onLang();
+  api('visitSet', { id: ID, t: TOKEN, set: k }).then(function(r){ if (r.data) D = r.data; if (r.ok) sent = k === 'send'; else error = r.error || 'fail'; })
+    .catch(function(){ error = 'fail'; }).then(function(){ busy = ''; onLang(); });
+}
+function start(){
+  $('load').hidden = false; $('retry').hidden = true; loadFailed = false; applyLang();
+  api('visit', { id: ID, t: TOKEN }).then(function(r){
+    if (r.error === 'fail') throw new Error('server');
+    $('load').hidden = true;
+    if (r.error) { $('bad').hidden = false; return; }
+    D = r; $('app').hidden = false; onLang();
+  }).catch(function(){ loadFailed = true; $('retry').hidden = false; onLang(); });
+}
+['yes', 'no', 'send'].forEach(function(k){ $(k).addEventListener('click', function(){ set(k); }); });
+$('retry').addEventListener('click', start);
+start();
+</script></body></html>
