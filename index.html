@@ -40,6 +40,8 @@
     <a id="waAr" class="btn wa" target="_blank" rel="noopener" data-t="waAr"></a>
     <p class="hint" data-t="waHint"></p>
   </div>
+  <div id="err2" class="box err" role="alert" hidden></div>
+  <button id="now" class="plain" type="button" hidden></button>
   <button id="again" class="plain" type="button" data-t="again"></button>
 </section>
 </main><script src="assets/common.js?v=2"></script><script>
@@ -50,9 +52,12 @@ var T = {
     load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.',
     title: 'New invitation', sent: 'Sent for approval', sub: 'Saved to the tracker and sent for approval.',
     test: 'Test mode: the approval request comes to your own email.',
-    acc: 'Influencer', fol: 'Followers (optional)', folHint: 'Shown in the approval request.', off: 'Offering', offPick: 'Choose an offering',
+    acc: 'Influencer', fol: 'Followers (optional)', folHint: 'With it, the request goes for approval now. Without it, the request goes once the influencer fills in the details form.', off: 'Offering', offPick: 'Choose an offering',
     date: 'Date', more: 'Optional changes', name: 'Influencer name', qty: 'Quantity (persons or packages)', del: 'Agreed content', notes: 'Notes',
-    go: 'Send for approval', going: 'Sending…', ask: 'Ask for their details on WhatsApp', waEn: 'Message in English', waAr: 'Message in Arabic',
+    go: 'Send for approval', goWait: 'Save and ask for details', going: 'Sending…', saved: 'Saved, waiting for details',
+    subWait: 'Saved now. Goes for approval by itself once the influencer fills in the details form.', now: 'Send for approval now, without details',
+    waits: function(id, n, a){ return id + ', ' + n + '. Send the details form below. Once it is filled in, the request goes to ' + a + ' by itself, and you get an email.'; },
+    noInfo: ' No follower count yet, so the details form comes first.', ask: 'Ask for their details on WhatsApp', waEn: 'Message in English', waAr: 'Message in Arabic',
     waHint: 'Opens WhatsApp with a ready message. Choose the chat, then send it.', again: 'Another invitation',
     isNew: 'New influencer. A record will be created.',
     known: function(n){ return 'On file: ' + n + '.'; }, last: function(d){ return ' Latest visit date: ' + d + '.'; }, none: ' No visits so far.',
@@ -72,9 +77,12 @@ var T = {
     load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
     title: 'دعوة جديدة', sent: 'أُرسلت للموافقة', sub: 'تُسجَّل في الجدول وتُرسل للموافقة.',
     test: 'وضع الاختبار: يصل طلب الموافقة إلى بريدك أنت.',
-    acc: 'المؤثر', fol: 'عدد المتابعين (اختياري)', folHint: 'يظهر في طلب الموافقة.', off: 'العرض', offPick: 'اختر العرض',
+    acc: 'المؤثر', fol: 'عدد المتابعين (اختياري)', folHint: 'إذا كتبته يُرسل طلب الموافقة الآن، وإلا يُرسل بعد أن يعبّئ المؤثر بياناته.', off: 'العرض', offPick: 'اختر العرض',
     date: 'التاريخ', more: 'تعديلات اختيارية', name: 'اسم المؤثر', qty: 'العدد (أشخاص أو باقات)', del: 'المحتوى المطلوب', notes: 'ملاحظات',
-    go: 'إرسال للموافقة', going: 'جارٍ الإرسال…', ask: 'اطلب بيانات المؤثر على واتساب', waEn: 'رسالة بالإنجليزية', waAr: 'رسالة بالعربية',
+    go: 'إرسال للموافقة', goWait: 'حفظ وطلب البيانات', going: 'جارٍ الإرسال…', saved: 'حُفظت، بانتظار البيانات',
+    subWait: 'تُحفظ الآن، وتُرسل للموافقة تلقائيًا بعد أن يعبّئ المؤثر بياناته.', now: 'إرسال للموافقة الآن دون البيانات',
+    waits: function(id, n, a){ return id + '، ' + n + '. أرسل نموذج البيانات من الأسفل. بعد تعبئته يصل الطلب إلى ' + a + ' تلقائيًا، ويصلك بريد.'; },
+    noInfo: ' عدد المتابعين غير مسجّل، لذلك تأتي البيانات أولًا.', ask: 'اطلب بيانات المؤثر على واتساب', waEn: 'رسالة بالإنجليزية', waAr: 'رسالة بالعربية',
     waHint: 'تفتح واتساب برسالة جاهزة. اختر المحادثة ثم أرسلها.', again: 'دعوة أخرى',
     isNew: 'مؤثر جديد، سيُنشأ له سجل.',
     known: function(n){ return 'مسجّل: ' + n + '.'; }, last: function(d){ return ' آخر موعد: ' + d + '.'; }, none: ' لا زيارات سابقة.',
@@ -111,14 +119,17 @@ function errText(){
   var m = t({ date: 'date_', qty: 'qty_' }[error.error] || error.error);
   return typeof m === 'function' ? m(error.detail || '') : (m || t('fail'));
 }
+function waits(){ var p = person(); return p ? !p.ready : read($('acc').value).h.length > 1 && !$('fol').value.trim(); }
 function update(){
+  $('go').textContent = busy ? t('going') : waits() ? t('goWait') : t('go');
+  $('sub').textContent = D.test ? t('test') : waits() ? t('subWait') : t('sub');
   var p = person(), o = offering(), typed = read($('acc').value).h.length > 1, date = $('date').value;
   var bad = p && (p.status === 'Paused' || p.status === 'Blacklisted');
   $('newf').hidden = !(typed && !p); $('namef').hidden = !!p;
   var x = '';
   if (p) {
     var past = p.visits.map(function(v){ return v.d; }).sort();
-    x = t('known')(iso(p.name)) + (past.length ? t('last')(iso(dmy(past[past.length - 1]))) : t('none')) + (bad ? t('stat')(p.status) : '');
+    x = t('known')(iso(p.name)) + (past.length ? t('last')(iso(dmy(past[past.length - 1]))) : t('none')) + (bad ? t('stat')(p.status) : '') + (p.ready ? '' : t('noInfo'));
   } else if (typed) x = t('isNew');
   show($('who'), x);
   $('who').className = 'box' + (bad ? ' warn' : '');
@@ -140,16 +151,19 @@ function update(){
 function onLang(){
   document.title = t('title');
   if (loadFailed) $('load').textContent = t('noLoad');
-  $('h').textContent = result ? t('sent') : t('title');
+  $('h').textContent = result ? t(result.waiting ? 'saved' : 'sent') : t('title');
   $('sub').textContent = D.test ? t('test') : t('sub');
   $('go').textContent = busy ? t('going') : t('go'); $('go').disabled = busy;
   show($('err'), errText());
   if (D.bad) return;
   update();
-  if (result) $('doneTxt').textContent = t('done')(iso(result.id), iso(result.name), iso(result.approver));
+  if (result) $('now').textContent = busy ? t('going') : t('now');
+  if (result) $('now').disabled = busy;
+  if (result) $('now').hidden = !result.waiting;
+  if (result) $('doneTxt').textContent = t(result.waiting ? 'waits' : 'done')(iso(result.id), iso(result.name), iso(result.approver));
 }
 function reset(){
-  $('f').reset(); result = null; error = null; busy = false;
+  $('f').reset(); result = null; error = null; busy = false; show($('err2'), '');
   $('done').hidden = true; $('f').hidden = false; onLang(); window.scrollTo(0, 0);
 }
 function start(){
@@ -185,6 +199,12 @@ $('off').addEventListener('change', function(){ var o = offering(); $('del').val
     }).catch(function(){ busy = false; error = { error: 'fail' }; onLang(); });
   });
   $('again').addEventListener('click', reset);
+  $('now').addEventListener('click', function(){
+    if (busy) return; busy = true; onLang();
+    api('visitSet', { id: result.id, t: result.t, set: 'send' }).then(function(r){
+      if (r.ok || r.error === 'state') result.waiting = false; else error = r;
+    }).catch(function(){ error = { error: 'fail' }; }).then(function(){ busy = false; show($('err2'), errText()); onLang(); });
+  });
 $('retry').addEventListener('click', start);
 start();
 </script></body></html>
