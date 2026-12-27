@@ -13,6 +13,12 @@
   <button id="yes" class="yes" type="button"></button>
   <button id="no" class="plain" type="button"></button>
   <button id="send" type="button"></button>
+  <div id="rep" hidden>
+    <label for="day" data-t="dayL"></label><input id="day" type="date"><p class="hint" data-t="dayH"></p>
+    <button id="confirm" class="yes" type="button"></button>
+    <button id="decline" class="plain" type="button"></button>
+  </div>
+  <div id="wa" hidden><p class="lab" data-t="waL"></p><a id="waEn" class="btn wa" target="_blank" rel="noopener">English</a><a id="waAr" class="btn wa" target="_blank" rel="noopener">العربية</a></div>
   <a id="form" class="btn plain" target="_blank" rel="noopener" data-t="form" hidden></a>
 </section>
 </main><script src="../assets/common.js?v=2"></script><script>
@@ -20,27 +26,36 @@ var P = HASH.split('.'), ID = P[0], TOKEN = P[1] || '';
 var T = {
   en: {
     load: 'Loading…', retry: 'Try again', noLoad: 'Could not load. Check your connection and try again.', link: 'This link is not valid.',
-    attend: 'Did they attend?', waiting: 'Waiting for details', early: 'Upcoming visit', other: 'Invitation',
-    name: 'Influencer', offering: 'Offering', date: 'Visit date', deliverables: 'Agreed content',
+    attend: 'Did they attend?', waiting: 'Waiting for details', reply: 'The influencer\'s reply', other: 'Invitation',
+    name: 'Influencer', offering: 'Offering', deliverables: 'Agreed content',
     yes: 'Yes, attended', no: 'No, did not attend', send: 'Send for approval without details', wait: 'Saving…', form: 'Record the content (post-visit form)',
     Yes: 'Recorded: attended. Content follow-up has started.', 'No-show': 'Recorded: did not attend.',
-    waitTxt: 'The approval request goes out by itself once the influencer fills in the details form.', earlyTxt: 'Approved. You can record attendance from the day of the visit.',
+    waitTxt: 'The approval request goes out by itself once the influencer fills in the details form.', r_: 'No reply yet. The outlet team is told only after a confirmation.', r_yes: 'Confirmed. The outlet team has been told.', r_no: 'Declined. The invitation is closed.',
+    r_date: function(d){ return 'Asked for ' + d + ' instead. Confirm to accept that date, or choose another one.'; },
+    dayL: 'Visit date', dayH: 'Change it if you agreed on another date.', confirm: 'Confirmed, tell the team', decline: 'Declined', waL: 'Tell the influencer the visit is confirmed',
+    date: 'Visit date', dateErr: 'Choose a date, today or later.', unavailable: 'The offering is not available on that date.',
     otherTxt: function(s){ return 'Status: ' + s + '.'; }, sent: 'Sent for approval.', state: 'The invitation has changed. The page has been refreshed.', unsent: 'Could not be sent. Check the row in the tracker.',
     fail: 'No confirmation came back. Reload the page to check.'
   },
   ar: {
     load: 'جارٍ التحميل…', retry: 'إعادة المحاولة', noLoad: 'تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.', link: 'الرابط غير صالح.',
-    attend: 'هل حضر المؤثر؟', waiting: 'بانتظار البيانات', early: 'زيارة قادمة', other: 'الدعوة',
+    attend: 'هل حضر المؤثر؟', waiting: 'بانتظار البيانات', reply: 'رد المؤثر', other: 'الدعوة',
     name: 'المؤثر', offering: 'العرض', date: 'تاريخ الزيارة', deliverables: 'المحتوى المتفق عليه',
     yes: 'نعم، حضر', no: 'لا، لم يحضر', send: 'إرسال للموافقة دون البيانات', wait: 'جارٍ الحفظ…', form: 'تسجيل المحتوى (نموذج ما بعد الزيارة)',
     Yes: 'سُجّل الحضور، وبدأت متابعة المحتوى.', 'No-show': 'سُجّل عدم الحضور.',
-    waitTxt: 'يُرسل طلب الموافقة تلقائيًا بعد أن يعبّئ المؤثر بياناته.', earlyTxt: 'الدعوة موافق عليها. يمكنك تسجيل الحضور من يوم الزيارة.',
+    waitTxt: 'يُرسل طلب الموافقة تلقائيًا بعد أن يعبّئ المؤثر بياناته.', r_: 'لم يصل رد بعد. لا يُبلَّغ الفريق إلا بعد التأكيد.', r_yes: 'مؤكدة، وأُبلغ الفريق.', r_no: 'اعتذر المؤثر، وأُغلقت الدعوة.',
+    r_date: function(d){ return 'يطلب المؤثر موعدًا آخر: ' + d + '. أكّد لقبوله، أو اختر موعدًا غيره.'; },
+    dayL: 'تاريخ الزيارة', dayH: 'غيّره إذا اتفقتما على موعد آخر.', confirm: 'مؤكدة، أبلغ الفريق', decline: 'اعتذر المؤثر', waL: 'أخبر المؤثر بأن الزيارة مؤكدة',
+    dateErr: 'اختر تاريخًا، اليوم أو بعده.', unavailable: 'العرض غير متاح في هذا التاريخ.',
     otherTxt: function(s){ return 'الحالة: ' + ({ Pending: 'بانتظار الموافقة', Rejected: 'مرفوضة' }[s] || s) + '.'; }, sent: 'أُرسلت للموافقة.', state: 'تغيّرت حالة الدعوة، وحُدّثت الصفحة.', unsent: 'تعذّر الإرسال. راجع الصف في الجدول.',
     fail: 'لم يصل تأكيد. أعد تحميل الصفحة للتحقق.'
   }
 };
-var D = null, busy = '', error = '', sent = false, loadFailed = false;
+var D = null, busy = '', error = '', sent = false, loadFailed = false, wa = null;
 function show(el, txt){ el.hidden = !txt; el.textContent = txt || ''; }
+function dmy(s){ return '\u2068' + s.split('-').reverse().join('/') + '\u2069'; }
+function replyTxt(){ return D.reply === 'date' && D.asked ? t('r_date')(dmy(D.asked)) : t('r_' + (D.reply === 'date' ? '' : D.reply)); }
+function fill(){ $('day').min = D.today; $('day').value = D.asked || D.date; }
 function onLang(){
   document.title = $('h').textContent = D ? t(D.state) : t('other');
   if (loadFailed) $('load').textContent = t('noLoad');
@@ -52,16 +67,18 @@ function onLang(){
     a.textContent = t(k); s.textContent = k === 'date' ? D.date.split('-').reverse().join('/') : D[k]; b.append(s); $('info').append(a, b);
   });
   var done = D.state === 'attend' && (D.attended === 'Yes' || D.attended === 'No-show');
-  show($('msg'), sent ? t('sent') : D.state === 'attend' ? (done ? t(D.attended) : '') : D.state === 'waiting' ? t('waitTxt') : D.state === 'early' ? t('earlyTxt') : t('otherTxt')(D.status));
-  $('msg').className = 'box' + (done || sent ? ' good' : '');
-  show($('err'), error ? t(error) || t('fail') : '');
+  show($('msg'), sent ? t('sent') : D.state === 'attend' ? (done ? t(D.attended) : '') : D.state === 'waiting' ? t('waitTxt') : D.state === 'reply' ? replyTxt() : t('otherTxt')(D.status));
+  $('msg').className = 'box' + (done || sent || (D.state === 'reply' && D.reply === 'yes') ? ' good' : D.state === 'reply' && D.reply === 'date' ? ' warn' : '');
+  show($('err'), error ? t(error === 'date' ? 'dateErr' : error) || t('fail') : '');
+  $('rep').hidden = D.state !== 'reply'; $('decline').hidden = D.reply === 'no'; $('wa').hidden = !wa;
+  if (wa) { $('waEn').href = wa.en; $('waAr').href = wa.ar; }
   $('yes').hidden = D.state !== 'attend' || D.attended === 'Yes'; $('no').hidden = D.state !== 'attend' || D.attended === 'No-show'; $('send').hidden = D.state !== 'waiting';
-  ['yes', 'no', 'send'].forEach(function(k){ $(k).disabled = !!busy; $(k).textContent = busy === k ? t('wait') : t(k); });
+  ['yes', 'no', 'send', 'confirm', 'decline'].forEach(function(k){ $(k).disabled = !!busy; $(k).textContent = busy === k ? t('wait') : t(k); });
   $('form').hidden = !(D.attended === 'Yes' && D.form); if (D.form) $('form').href = D.form;
 }
 function set(k){
   if (busy) return; busy = k; error = ''; onLang();
-  api('visitSet', { id: ID, t: TOKEN, set: k }).then(function(r){ if (r.data) D = r.data; if (r.ok) sent = k === 'send'; else error = r.error || 'fail'; })
+  api('visitSet', { id: ID, t: TOKEN, set: k, date: k === 'confirm' ? $('day').value : '' }).then(function(r){ if (r.data) { D = r.data; fill(); } if (r.ok) { sent = k === 'send'; wa = r.en ? r : null; } else error = r.error || 'fail'; })
     .catch(function(){ error = 'fail'; }).then(function(){ busy = ''; onLang(); });
 }
 function start(){
@@ -70,10 +87,10 @@ function start(){
     if (r.error === 'fail') throw new Error('server');
     $('load').hidden = true;
     if (r.error) { $('bad').hidden = false; return; }
-    D = r; $('app').hidden = false; onLang();
+    D = r; fill(); $('app').hidden = false; onLang();
   }).catch(function(){ loadFailed = true; $('retry').hidden = false; onLang(); });
 }
-['yes', 'no', 'send'].forEach(function(k){ $(k).addEventListener('click', function(){ set(k); }); });
+['yes', 'no', 'send', 'confirm', 'decline'].forEach(function(k){ $(k).addEventListener('click', function(){ set(k); }); });
 $('retry').addEventListener('click', start);
 start();
 </script></body></html>
